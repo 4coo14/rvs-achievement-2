@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ачивка № 2 по РВС</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #14283f;
+      background: #f5f8fc;
+      font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+    main {
+      width: min(100% - 32px, 560px);
+      margin: clamp(24px, 7vw, 88px) auto;
+      padding: clamp(20px, 5vw, 36px);
+      background: #fff;
+      border: 1px solid #d5e0ed;
+      border-radius: 16px;
+    }
+    h1 { margin: 0 0 20px; font-size: clamp(24px, 6vw, 32px); line-height: 1.2; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; }
+    form > div { display: flex; flex-wrap: wrap; gap: 8px; }
+    input, button { min-height: 42px; border-radius: 8px; font: inherit; }
+    input { flex: 1 1 125px; width: 100%; padding: 8px 12px; border: 1px solid #8294a7; }
+    button {
+      padding: 8px 18px;
+      border: 1px solid #315685;
+      color: #fff;
+      background: #315685;
+      font-weight: 600;
+    }
+    button:disabled { opacity: .7; }
+    :focus-visible { outline: 3px solid #5377af; outline-offset: 3px; }
+    .reply {
+      margin-top: 20px;
+      padding: 12px 16px;
+      border: 1px solid #c9daee;
+      border-radius: 8px;
+      background: #eaf3ff;
+    }
+    pre { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ачивка № 2 по РВС</h1>
+    <form id="increment-form">
+      <label for="number">Целое число от 0 до {{ max_number }}</label>
+      <div>
+        <input id="number" name="number" type="number" min="0"
+               max="{{ max_number }}" step="1" required>
+        <button type="submit">Отправить</button>
+      </div>
+    </form>
+    <section class="reply" id="reply" aria-live="polite" hidden>
+      <strong id="status"></strong>
+      <pre id="body"></pre>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector("#increment-form");
+    const number = document.querySelector("#number");
+    const button = form.querySelector("button");
+    const reply = document.querySelector("#reply");
+    const status = document.querySelector("#status");
+    const body = document.querySelector("#body");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      reply.hidden = false;
+      status.textContent = "Отправляю запрос…";
+      body.textContent = "";
+
+      try {
+        const response = await fetch("/increment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ number: number.valueAsNumber }),
+        });
+        status.textContent = `HTTP ${response.status}`;
+        const payload = await response.json().catch(() => ({
+          detail: "Сервер вернул ответ без JSON",
+        }));
+        body.textContent = JSON.stringify(payload, null, 2);
+      } catch {
+        status.textContent = "Нет соединения с сервером";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
+
