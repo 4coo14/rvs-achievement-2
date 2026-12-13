@@ -81,5 +81,3 @@ if ($LASTEXITCODE -eq 0) {
 ```powershell
 & $nginxExe -p $nginxPrefix -c $nginxConfig -s quit
 ```
-
-[Репозиторий, использованный как образец оформления](https://github.com/raibee/rvs-achievement-2)
